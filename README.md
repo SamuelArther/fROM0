@@ -130,7 +130,7 @@ Numbers below are from each emulator's own test suite as of December 2026.
 - Rust. The hardest console in the family: an Emotion Engine CPU, two vector units, the IOP (a PS1 CPU inside the PS2), the GS, the SPU2 and the IPU, all running together.
 - Today it boots GTA III through its intro movies and into the credits with sound, and reaches the PS2's system menu.
 - Memory cards are byte-exact with the real format.
-- Passes 77 of the 78 public `ps2autotests`. The last one (the VU's EFU math unit) needs measurements from a real PS2.
+- Passes 77 of the 78 public `ps2autotests`. The last one (the VU's EFU math unit) needs measurements from a real PS2. The measuring program is written and ready ([tools/hw/efu-sweep](https://github.com/SamuelArther/gs2/tree/main/tools/hw/efu-sweep)), but **Samuel doesn't own a PS2 yet**, so this test stays failing until he gets one. It will not be faked or skipped in the meantime.
 - [Repository](https://github.com/SamuelArther/gs2)
 
 ### Mode3: Game Boy Advance (in development)
@@ -248,6 +248,7 @@ A project like this is only trustworthy if its gaps are public:
 - **NES:** a full boot check of all 194 Famicom Disk System games is still running.
 - **SNES:** four cartridge chips (S-DD1, SPC7110, OBC1, S-RTC: games like Star Ocean, Street Fighter Alpha 2, Far East of Eden Zero), own-view for Top Gear 3000, and netplay lobby wiring.
 - **N64:** one CPU test (ExceptionCompareDisabled) waits on real-hardware RDRAM timing. No emulator passes it today. Speed work (full speed in every game) and netplay lobby wiring are also still to do.
+- **PS2:** one ps2autotests test (the VU's EFU math) waits on measurements from a real PS2, and Samuel doesn't have one yet. GTA III hangs on its second loading screen (being fixed now). Four IOP parts (disc drive, sound chip, controller/memory card port, memory cards) are being rewritten from scratch, because an earlier agent read another emulator's code while writing them.
 - **PS1:** three open bugs, all found while recording previews:
   - GTA 1 runs with sound but shows a black screen after the PlayStation logo.
   - The BIOS's interlaced screens flicker, showing every other field.

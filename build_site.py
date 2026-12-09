@@ -28,7 +28,7 @@ EMUS = [
     ("gs2", "GS2", "PlayStation 2", "2000", "#1a1a6e", "wip", "ps2.png",
      "The big one. Seven processors, one console.",
      [("77/78", "ps2autotests"), ("Boots", "GTA III intro + credits"), ("247", "unit tests")],
-     "The hardest console in the family: 7 processors working together. Already boots GTA III into its intro movie with sound."),
+     "The hardest console in the family: 7 processors working together. Already boots GTA III into its intro movie with sound. The last failing test needs measurements from a real PS2; the test program is ready, but Samuel doesn't own a PS2 yet, so it stays at 77/78 until he gets one."),
     ("mode3", "Mode3", "Game Boy Advance", "2001", "#7b2cbf", "wip", None,
      "Named after the GBA's bitmap graphics mode.", [("Started", "Dec 2026"), ("16/16", "CPU test ROMs")],
      "Being built now, alongside PS2."),

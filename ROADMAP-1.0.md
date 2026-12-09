@@ -158,7 +158,7 @@ Work that's written but not pushed yet counts as 🟡.
 
 | Item | Status | Notes |
 |---|---|---|
-| ps2autotests | 🟡 | 77 / 78; the last one (the VU's EFU unit) needs measurements from a real PS2 |
+| ps2autotests | 🟡 | 77 / 78; the last one (the VU's EFU unit) needs measurements from a real PS2. The test program is ready, but Samuel doesn't own a PS2 yet, so it waits until he does |
 | Unit tests | ✅ | 247 / 247 |
 | Further PS2 test suites (GS, VU, IPU, timing) | ⬜ | to be picked and added |
 
