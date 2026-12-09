@@ -87,7 +87,7 @@ Work that's written but not pushed yet counts as 🟡.
 
 | Item | Status | Notes |
 |---|---|---|
-| Clean-room SPC700 boot ROM | 🟡 | own 64-byte boot ROM in place; its CLEANROOM.md record isn't written yet |
+| Clean-room SPC700 boot ROM | ✅ | rewritten 2026-12-09 by a fresh agent from a behavior-only spec, with [CLEANROOM.md](https://github.com/SamuelArther/mode7/blob/main/CLEANROOM.md) |
 | Save states | ✅ | plus rewind and fast-forward |
 | Netplay lobby wired in | ⬜ | |
 | Own-view | 🟡 | done and proven for 2 split-screen games (Super Mario Kart, Top Gear 3000); the rest of the library not surveyed |
