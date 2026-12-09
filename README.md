@@ -257,7 +257,9 @@ A project like this is only trustworthy if its gaps are public:
 
 ## Running them
 
-Each repository's README has full build steps. In general:
+**Prebuilt beta downloads:** Sprite0, Mode7, NUS0 and PSXP have ready-to-run Windows builds (no Rust or Node.js needed) on each repository's Releases page: [Sprite0](https://github.com/SamuelArther/Sprite0/releases), [Mode7](https://github.com/SamuelArther/mode7/releases), [NUS0](https://github.com/SamuelArther/nus0/releases), [PSXP](https://github.com/SamuelArther/psxp/releases). They're 0.x pre-releases (betas), built and unit-tested by GitHub Actions; the accuracy scores come from full local runs (see each repo's status.json).
+
+To build from source, each repository's README has full steps. In general:
 
 ```bash
 # Rust emulators (mode7, nus0, psxp, gs2, mode3)
