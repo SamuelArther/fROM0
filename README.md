@@ -119,12 +119,11 @@ Numbers below are from each emulator's own test suite as of December 2026.
 - The MDEC video decoder is pixel-exact. Passes amidog's CPU, COP0 and GTE suites, plus the getloc and disc-swap tests.
 - Plays disc images (cue/bin, CHD and others) **or a real disc straight from the PC's CD drive**.
 - Has its own **clean-room BIOS** with Samuel's boot-screen design.
-- Being tuned on Samuel's own games: GTA 1, GTA London, GTA 2, and Final Fantasy VI (Anthology), VII and VIII. Known bugs are listed [below](#what-is-honestly-not-done-yet).
+- Known bugs are listed [below](#what-is-honestly-not-done-yet).
 - [Repository](https://github.com/SamuelArther/psxp)
 
 ### GS2: PlayStation 2 (in development)
 - Rust. The hardest console in the family: an Emotion Engine CPU, two vector units, the IOP (a PS1 CPU inside the PS2), the GS, the SPU2 and the IPU, all running together.
-- The goal is Samuel's US copies of **GTA III, Vice City and San Andreas**.
 - Today it boots GTA III through its intro movies and into the credits with sound, and reaches the PS2's system menu.
 - Memory cards are byte-exact with the real format.
 - Passes 73 of the 78 public `ps2autotests`. Of the 5 left, 4 are being worked on. The fifth (the VU's EFU unit) needs measurements from a real PS2.
@@ -181,13 +180,13 @@ All fROM0 emulators share one netplay system ([netplay repo](https://github.com/
 
 > Nothing is released until it is fully, completely done.
 
-"Done" means: every test passes, every feature is in (including the clean-room BIOS and netplay), and it runs Samuel's own games correctly. Until then, an emulator is a **beta** (version 0.x) if it's playable, or **in development** if it isn't playable yet.
+"Done" means: every test passes, every feature is in (including the clean-room BIOS and netplay), and real games run correctly. Until then, an emulator is a **beta** (version 0.x) if it's playable, or **in development** if it isn't playable yet.
 
 ## Roadmap
 
 The order Samuel set:
 
-1. **PS2**: finish it, aiming for GTA III, Vice City and San Andreas.
+1. **PS2**: make it playable, then finish it.
 2. **Game Boy Advance**: running now, alongside PS2.
 3. Game Boy / Game Boy Color
 4. Dreamcast
