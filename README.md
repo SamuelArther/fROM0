@@ -217,7 +217,7 @@ Own-view split-screen is the first tier 1 enhancement. It's already proven state
 
 ## Roadmap
 
-**Next big milestone: one complete online game, end to end.** Before widening any claims, fROM0 will prove the whole idea on one game: GoldenEye 007 on NUS0, two computers on different networks joining by room code, each player in their own view, for a full 20-minute session. The pass criteria:
+**Next big milestone: one complete online game, end to end.** Before widening any claims, fROM0 will prove the whole idea on one game: Wave Race 64 on NUS0, two computers on different networks joining by room code, each racer in their own full-size view, for a full 20-minute session. GoldenEye 007 is next after it. The pass criteria:
 
 - both direct and forced-relay connections are tested
 - a simulated bad connection is tested: 80 ms ping, jitter, 1% packet loss
