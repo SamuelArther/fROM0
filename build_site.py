@@ -30,7 +30,7 @@ EMUS = [
      [("73/78", "ps2autotests"), ("Boots", "GTA III intro + credits"), ("Byte-exact", "memory cards")],
      "The hardest console in the family: 7 processors working together. Already boots GTA III into its intro movie with sound."),
     ("mode3", "Mode3", "Game Boy Advance", "2001", "#7b2cbf", "wip", None,
-     "Named after the GBA's bitmap graphics mode.", [("Started", "today")],
+     "Named after the GBA's bitmap graphics mode.", [("Started", "Dec 2026"), ("16/16", "CPU test ROMs")],
      "Being built now, alongside PS2."),
     ("dmg0", "DMG0", "Game Boy + Color", "1989", "#8b956d", "soon", None,
      "Named after the original Game Boy, the DMG-01.", [], "Next after GBA."),
