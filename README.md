@@ -105,7 +105,7 @@ Numbers below are from each emulator's own test suite as of December 2026.
 - Rust.
 - **142 test ROMs pass, 0 fail.** Each of the 22 skipped tests comes with written proof: it's either a music demo with nothing to check, or a test whose own reference picture can't match a real SNES.
 - Special cartridge chips: Super FX, SA-1, DSP-1 to DSP-4, ST010/011, ST018 and Cx4, plus MSU-1 and the XBand keyboard. (S-DD1, SPC7110, OBC1 and S-RTC are still to do.)
-- A **clean-room SPC700 boot ROM** (the SNES sound chip's only built-in code).
+- Its own SPC700 boot ROM (the SNES sound chip's only built-in code). **Being rewritten:** a review found the current one was written while the real code was open, so it doesn't meet the clean-room rule. A fresh, never-exposed agent is rewriting it from a behavior-only spec.
 - Rewind, fast-forward, save states, and **own-view split-screen for Super Mario Kart** netplay.
 - [Repository](https://github.com/SamuelArther/mode7)
 
@@ -130,7 +130,7 @@ Numbers below are from each emulator's own test suite as of December 2026.
 - Rust. The hardest console in the family: an Emotion Engine CPU, two vector units, the IOP (a PS1 CPU inside the PS2), the GS, the SPU2 and the IPU, all running together.
 - Today it boots GTA III through its intro movies and into the credits with sound, and reaches the PS2's system menu.
 - Memory cards are byte-exact with the real format.
-- Passes 73 of the 78 public `ps2autotests`. Of the 5 left, 4 are being worked on. The fifth (the VU's EFU unit) needs measurements from a real PS2.
+- Passes 77 of the 78 public `ps2autotests`. The last one (the VU's EFU math unit) needs measurements from a real PS2.
 - [Repository](https://github.com/SamuelArther/gs2)
 
 ### Mode3: Game Boy Advance (in development)
