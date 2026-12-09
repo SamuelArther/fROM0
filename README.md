@@ -105,7 +105,7 @@ Numbers below are from each emulator's own test suite as of December 2026.
 - Rust.
 - **142 test ROMs pass, 0 fail.** Each of the 22 skipped tests comes with written proof: it's either a music demo with nothing to check, or a test whose own reference picture can't match a real SNES.
 - Special cartridge chips: Super FX, SA-1, DSP-1 to DSP-4, ST010/011, ST018 and Cx4, plus MSU-1 and the XBand keyboard. (S-DD1, SPC7110, OBC1 and S-RTC are still to do.)
-- Its own SPC700 boot ROM (the SNES sound chip's only built-in code). **Being rewritten:** a review found the current one was written while the real code was open, so it doesn't meet the clean-room rule. A fresh, never-exposed agent is rewriting it from a behavior-only spec.
+- A **clean-room SPC700 boot ROM** (the SNES sound chip's only built-in code), written by a fresh agent from a behavior-only spec, never the real code. An earlier version didn't meet that bar and was replaced on 2026-12-09. See [CLEANROOM.md](https://github.com/SamuelArther/mode7/blob/main/CLEANROOM.md).
 - Rewind, fast-forward, save states, and **own-view split-screen for Super Mario Kart** netplay.
 - [Repository](https://github.com/SamuelArther/mode7)
 
