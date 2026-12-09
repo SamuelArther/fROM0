@@ -2,7 +2,7 @@
 
 **Every console. Built from zero.**
 
-fROM0 (say it "from zero") is a family of video game console emulators. Every one of them is written from scratch. None of them borrows another emulator's core. Each one has to prove its accuracy by passing the real test suites the emulation community uses.
+fROM0 (say it "from zero") is a family of video game console emulators. Every one of them is written from scratch. None of them is meant to borrow another emulator's code. (An audit on 2026-12-09 found that a few parts did: N64 graphics, the SNES sound chip, four PS2 parts and some GBA timing. Those are being rewritten from scratch; see [What is honestly not done yet](#what-is-honestly-not-done-yet).) Each one has to prove its accuracy by passing the real test suites the emulation community uses.
 
 Website: **https://samuelarther.github.io/fROM0/**
 
@@ -245,6 +245,7 @@ Meanwhile, the betas keep closing their last gaps (below), and netplay gets conn
 
 A project like this is only trustworthy if its gaps are public:
 
+- **Clean-room redo (audit, 2026-12-09):** agents broke the from-scratch rule in a few places by reading or recalling other emulators' code. These parts are being rewritten by fresh agents, from hardware docs and black-box tests only: NUS0's graphics chip (RDP, was based on angrylion), Mode7's sound chip (DSP, was based on blargg's), GS2's disc drive, sound chip, controller/memory card port and memory cards (were based on PCSX2), and Mode3's bus/sound timing (was based on NanoBoyAdvance and GBAHawk, already removed). Reading other emulators' code is now a hard rule violation for every agent.
 - **NES:** a full boot check of all 194 Famicom Disk System games is still running.
 - **SNES:** four cartridge chips (S-DD1, SPC7110, OBC1, S-RTC: games like Star Ocean, Street Fighter Alpha 2, Far East of Eden Zero), own-view for Top Gear 3000, and netplay lobby wiring.
 - **N64:** one CPU test (ExceptionCompareDisabled) waits on real-hardware RDRAM timing. No emulator passes it today. Speed work (full speed in every game) and netplay lobby wiring are also still to do.

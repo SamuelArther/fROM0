@@ -201,7 +201,7 @@ def page(title, host, cls, style, extra, body, rel):
             f'<title>{html.escape(title)}</title><link rel="stylesheet" href="{rel}style.css"><style>{extra}</style></head>'
             f'<body class="{cls}" style="{style}">{bar(host)}<div class="wrap"><nav><a class="logo" href="{rel}index.html">f<span class="rom">ROM</span>0</a><div class="links">'
             f'<a href="{rel}index.html#all">Emulators</a><a href="{rel}index.html#netplay">Netplay</a><a href="{rel}index.html#rules">How it\'s built</a><a href="{GH}/fROM0">GitHub</a></div></nav>'
-            f'{body}<footer>{COPY}. Every emulator here is our own code, built from zero: no borrowed cores. '
+            f'{body}<footer>{COPY}. Every emulator here is meant to be our own code, built from zero. A few parts that were not are being rewritten (see the README). '
             'Games and BIOS files are never included. Use your own. Nothing is released until it is completely done; until then it is a beta.</footer></div></body></html>')
 
 def card(e):
