@@ -179,6 +179,9 @@ def home():
            ("Own-view", "Split-screen games give every player their own full screen. GoldenEye, Perfect Dark, Mario Kart.", "#00a99d"),
            ("Rollback", "Inputs are predicted and corrected, so it feels local.", "#e4002b"),
            ("No accounts", "Nothing to sign up for.", "#f5a400")]
+    beyond = ('<h2 id="beyond">Accurate underneath, better on top</h2><div class="rules" style="grid-template-columns:1fr 1fr">'
+            '<div class="rule" style="background:#2b5fd9"><b>Accurate underneath</b><span>First, every emulator matches the real console exactly, proven by the hardware test suites.</span></div>'
+            '<div class="rule" style="background:#e4002b"><b>Better on top</b><span>Then it goes beyond the original: glitch fixes, netplay, own-view split-screen. Every extra is a toggle, and has to prove it doesn\'t break the game.</span></div></div>')
     made = ('<h2 id="made">How it\'s made</h2><div class="rules" style="grid-template-columns:1fr 1fr">'
             '<div class="rule" style="background:#1d1b2e"><b>Samuel is the author</b><span>fROM0 is Samuel\'s project: the idea, the name, which consoles and in what order, '
             'every rule above, the features (like own-view split-screen netplay), the look of every emulator and this site. He reviews the results and catches the bugs.</span></div>'
@@ -192,7 +195,7 @@ def home():
             '<p>A family of emulators, each one written from zero and held to one rule: every accuracy test has to pass. NES to PS2, and more on the way.</p>'
             '<div class="pills">' + "".join(f'<span class="pill" style="background:{c}">{p}</span>' for p, c in pills) + '</div></section>'
             f'<div class="rainbow"></div><h2 id="all">The emulators</h2><div class="grid">{cards}</div>'
-            f'<h2 id="netplay">Netplay</h2><div class="rules">{R(net)}</div><h2 id="rules">How it\'s built</h2><div class="rules">{R(rules)}</div>' + made)
+            f'<h2 id="netplay">Netplay</h2><div class="rules">{R(net)}</div><h2 id="rules">How it\'s built</h2><div class="rules">{R(rules)}</div>' + beyond + made)
     return page("fROM0: every console, built from zero", DOMAIN, "home", "", "", body, "")
 
 def emu(e):

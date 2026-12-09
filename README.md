@@ -19,17 +19,20 @@ Website: **https://samuelarther.github.io/fROM0/**
 5. [The rules every emulator follows](#the-rules-every-emulator-follows)
 6. [How accuracy is proven](#how-accuracy-is-proven)
 7. [Netplay and own-view split-screen](#netplay-and-own-view-split-screen)
-8. [The release rule](#the-release-rule)
-9. [Roadmap](#roadmap)
-10. [What is honestly not done yet](#what-is-honestly-not-done-yet)
-11. [Running them](#running-them)
-12. [Repositories](#repositories)
+8. [Beyond the original hardware](#beyond-the-original-hardware)
+9. [The release rule](#the-release-rule)
+10. [Roadmap](#roadmap)
+11. [What is honestly not done yet](#what-is-honestly-not-done-yet)
+12. [Running them](#running-them)
+13. [Repositories](#repositories)
 
 ---
 
 ## The mission, in one paragraph
 
-Build an emulator for every console Samuel cares about, from the NES up to the PlayStation 2. Each one is written from zero, and each one is held to a single standard: **every accuracy test has to pass**. Each emulator ships with its own clean-room BIOS so it can run without one. Every emulator also plays online through a shared netplay system with room codes. In split-screen games, each online player gets their *own* full screen instead of a quarter of one. Accuracy comes first, then stability, then features. No emulator is "released" until all of that is true.
+Build an emulator for every console Samuel cares about, from the NES up to the PlayStation 2. Each one is written from zero, and each one is held to a single standard: **every accuracy test has to pass**. Each emulator ships with its own clean-room BIOS so it can run without one. Every emulator also plays online through a shared netplay system with room codes. In split-screen games, each online player gets their *own* full screen instead of a quarter of one.
+
+Samuel's goal, in his words: **accuracy, reliability, stability, and surpassing the original hardware**, with things like glitch fixes and netplay. The emulator is accurate underneath and better on top. First it matches the real console exactly, then it goes beyond it, and every improvement has to prove it doesn't break the game. No emulator is "released" until all of that is true.
 
 ## Why the name
 
@@ -148,8 +151,9 @@ These are Samuel's rules. They apply to every emulator and every agent:
 5. **No ROMs, BIOS files, ISOs or game files in any repository.** Ever. You use your own.
 6. **Display:** 4:3, like a real TV, is the default. Native square pixels are available, with a live key to flip between them. **No smoothing or CRT filters**, just sharp pixels.
 7. **Netplay for every console**, with own-view for every split-screen game.
-8. **Commits are clean.** Small, verified, fast-forward only. Never force-pushed.
-9. **Release rule:** see below.
+8. **Better than the original, never at accuracy's cost.** Every enhancement is a toggle on top of the accurate core. See [Beyond the original hardware](#beyond-the-original-hardware).
+9. **Commits are clean.** Small, verified, fast-forward only. Never force-pushed.
+10. **Release rule:** see below.
 
 ## How accuracy is proven
 
@@ -175,6 +179,19 @@ All fROM0 emulators share one netplay system ([netplay repo](https://github.com/
 - **Rollback netcode** with time sync and desync detection. Each emulator's state is hashed regularly to prove both players' games really match.
 - **Own-view split-screen** is Samuel's idea. In a split-screen game like GoldenEye or Mario Kart, every online player sees *their own* view at full size instead of a quarter of the TV. The emulator draws each player's part of the screen separately, without changing the game. A test proves the game's state stays byte-identical to an unmodified run.
 - Status: the server is live and the client library is done (43/43 tests). Own-view is done for GoldenEye, Perfect Dark and Super Mario Kart. Connecting each emulator to the lobby comes next.
+
+## Beyond the original hardware
+
+Accuracy is the foundation, not the ceiling. Once an emulator matches the real console, fROM0 goes past it: fixing glitches the original hardware had, adding online play, and giving split-screen players their own screen. Every enhancement is a **toggle**. The accurate version is always underneath, and the accuracy tests always run with every enhancement off.
+
+Enhancements come in two tiers:
+
+| Tier | What it changes | Examples | Rules |
+|---|---|---|---|
+| **1. View-only** | Only what you see or hear. The game itself runs exactly as on real hardware. | Own-view split-screen, removing sprite flicker at the drawing stage, higher 3D resolution, widescreen where it's purely visual | A test must prove the game's state stays byte-identical to an unmodified run (own-view already has this test). Allowed in netplay. |
+| **2. Gameplay-affecting** | How the game runs. | Removing slowdown by overclocking, fixes that change timing or game memory | Always opt-in, off by default and clearly labeled. In netplay, only if every player turns it on, so rollback and desync checks stay correct. |
+
+Own-view split-screen is the first tier 1 enhancement. It's already proven state-identical for GoldenEye, Perfect Dark and Super Mario Kart.
 
 ## The release rule
 
