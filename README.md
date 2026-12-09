@@ -1,0 +1,254 @@
+# fROM0
+
+**Every console. Built from zero.**
+
+fROM0 (say it "from zero") is a family of video game console emulators. Every one of them is written from scratch. None of them borrows another emulator's core. Each one has to prove its accuracy by passing the real test suites the emulation community uses.
+
+Website: **https://samuelarther.github.io/fROM0/**
+
+> **Status:** the NES, SNES, N64 and PS1 emulators are in beta and playable. PS2 and GBA are in development. Everything else is planned. Nothing in fROM0 is called "released" until it is completely done. See [The release rule](#the-release-rule).
+
+---
+
+## Contents
+
+1. [The mission, in one paragraph](#the-mission-in-one-paragraph)
+2. [Why the name](#why-the-name)
+3. [Who makes it, and how](#who-makes-it-and-how)
+4. [The emulators](#the-emulators)
+5. [The rules every emulator follows](#the-rules-every-emulator-follows)
+6. [How accuracy is proven](#how-accuracy-is-proven)
+7. [Netplay and own-view split-screen](#netplay-and-own-view-split-screen)
+8. [The release rule](#the-release-rule)
+9. [Roadmap](#roadmap)
+10. [What is honestly not done yet](#what-is-honestly-not-done-yet)
+11. [Running them](#running-them)
+12. [Repositories](#repositories)
+
+---
+
+## The mission, in one paragraph
+
+Build an emulator for every console Samuel cares about, from the NES up to the PlayStation 2. Each one is written from zero, and each one is held to a single standard: **every accuracy test has to pass**. Each emulator ships with its own clean-room BIOS so it can run without one. Every emulator also plays online through a shared netplay system with room codes. In split-screen games, each online player gets their *own* full screen instead of a quarter of one. Accuracy comes first, then stability, then features. No emulator is "released" until all of that is true.
+
+## Why the name
+
+**fROM0** reads three ways at once:
+
+1. **"from 0"**: everything is built from zero.
+2. **ROM**: the thing every emulator runs.
+3. **The 0 at the end** matches the family. Many members already end in 0: Sprite0, NUS0, DMG0, Quad0, ASIC0, PSG0.
+
+Each emulator is named after a piece of its own console's hardware:
+
+| Emulator | Console | Named after |
+|---|---|---|
+| **Sprite0** | NES / Famicom Disk System | "sprite 0 hit", the NES PPU trick games use to split the screen |
+| **Mode7** | Super Nintendo | Mode 7, the SNES graphics mode behind F-Zero and Mario Kart's spinning floors |
+| **NUS0** | Nintendo 64 | NUS, the N64's internal code name (its model number is NUS-001) |
+| **PSXP** | PlayStation | PSX, the PlayStation's original code name |
+| **GS2** | PlayStation 2 | the GS, the PS2's Graphics Synthesizer chip |
+| **Mode3** | Game Boy Advance | Mode 3, the GBA's bitmap graphics mode |
+| **DMG0** | Game Boy / Game Boy Color | DMG-01, the original Game Boy's model number |
+| **PVR2** | Dreamcast | its PowerVR2 graphics chip |
+| **Quad0** | Sega Saturn | the Saturn's quad-based (not triangle-based) 3D |
+| **ASIC0** | Sega CD | the Sega CD's custom ASIC graphics chip |
+| **VA6** | Sega Genesis | VA6, a well-known Genesis motherboard revision |
+| **PSG0** | Master System / Game Gear | the PSG sound chip they share |
+
+## Who makes it, and how
+
+**fROM0 is Samuel's project. He is its author.**
+
+Every idea in it is Samuel's:
+
+- the goal of building the whole family from scratch
+- the name
+- which consoles, and in what order
+- every rule below: every test passes, clean-room BIOSes, no filters, the release rule
+- the features, such as own-view split-screen netplay and the 4:3/native display flip
+- the look of every emulator and of the website
+
+He decides what gets built next, reviews what comes out, and catches problems. On the first day of the public previews, he spotted:
+
+- swapped NES colors in a capture
+- a flickering PS1 BIOS menu
+- an audio/video sync problem in an N64 recording
+
+**The code is written with [Claude Code](https://claude.com/claude-code)**, Anthropic's AI coding agent. Samuel runs several agents in parallel, usually one per console, and each works under his written rules:
+
+- **A shared rulebook.** Every agent reads the same rules file before it starts: accuracy, git safety, no ROM or BIOS files in any repo, clean-room BIOS only, no windows or sound on Samuel's desktop, and keeping the laptop's fans quiet at night.
+- **Resume notes.** Each agent keeps a detailed note of what is committed, what is only on disk, the test scores and the next steps. Work can be stopped and picked up again without losing anything.
+- **Verify, then push.** An agent only pushes after the *whole* test suite passes in a clean, separate copy of the code, and only as a fast-forward. Nothing is force-pushed over another agent's work.
+- **The tests decide, not the agent.** An agent saying "it works" doesn't count. A test ROM passing does. A test may only be skipped with written proof that the test itself disagrees with real hardware.
+
+In short, Samuel is the architect, the product owner and the QA lead, and Claude Code is the engineering team working to his spec.
+
+## The emulators
+
+Numbers below are from each emulator's own test suite as of December 2026.
+
+### Sprite0: NES + Famicom Disk System (beta)
+- JavaScript. Runs as a desktop app and can also run in a browser.
+- **AccuracyCoin 147/147**, the hardest modern NES accuracy test.
+- Passes blargg's CPU, PPU, APU, timing and mapper suites, plus `holy_mapperel`, the MMC3 IRQ tests and others.
+- **Famicom Disk System** support, with a **clean-room FDS BIOS** written from public documentation.
+- The Zapper works, including Duck Hunt.
+- Save states, and a games-folder picker.
+- [Repository](https://github.com/SamuelArther/Sprite0)
+
+### Mode7: Super Nintendo (beta)
+- Rust.
+- **142 test ROMs pass, 0 fail.** Each of the 22 skipped tests comes with written proof: it's either a music demo with nothing to check, or a test whose own reference picture can't match a real SNES.
+- Special cartridge chips: Super FX, SA-1, DSP-1 to DSP-4, ST010/011, ST018 and Cx4, plus MSU-1 and the XBand keyboard. (S-DD1, SPC7110, OBC1 and S-RTC are still to do.)
+- A **clean-room SPC700 boot ROM** (the SNES sound chip's only built-in code).
+- Rewind, fast-forward, save states, and **own-view split-screen for Super Mario Kart** netplay.
+- [Repository](https://github.com/SamuelArther/mode7)
+
+### NUS0: Nintendo 64 (beta)
+- Rust.
+- **n64-systemtest 100%** and the **Dillon tests 26/26**.
+- PeterLemon CPU tests 111/112. The last one, ExceptionCompareDisabled, needs RDRAM timing that has never been published. See [What is honestly not done yet](#what-is-honestly-not-done-yet).
+- **Pixel-accurate RDP**: graphics are drawn the way the real chip draws them, not approximated (the same approach as angrylion/ares). PeterLemon RDP tests pass 124/129, with the other 5 proven against angrylion and older builds of the ROMs.
+- A built-in boot (no PIF ROM needed), USB controllers and sound. Save states round-trip bit-exact.
+- **Own-view netplay** for GoldenEye 007 and Perfect Dark, 2 to 4 players. A test proves that a machine drawing the extra views stays in exactly the same state as a plain one, every frame.
+- [Repository](https://github.com/SamuelArther/nus0)
+
+### PSXP: PlayStation (beta)
+- Rust.
+- The MDEC video decoder is pixel-exact. Passes amidog's CPU, COP0 and GTE suites, plus the getloc and disc-swap tests.
+- Plays disc images (cue/bin, CHD and others) **or a real disc straight from the PC's CD drive**.
+- Has its own **clean-room BIOS** with Samuel's boot-screen design.
+- Being tuned on Samuel's own games: GTA 1, GTA London, GTA 2, and Final Fantasy VI (Anthology), VII and VIII. Known bugs are listed [below](#what-is-honestly-not-done-yet).
+- [Repository](https://github.com/SamuelArther/psxp)
+
+### GS2: PlayStation 2 (in development)
+- Rust. The hardest console in the family: an Emotion Engine CPU, two vector units, the IOP (a PS1 CPU inside the PS2), the GS, the SPU2 and the IPU, all running together.
+- The goal is Samuel's US copies of **GTA III, Vice City and San Andreas**.
+- Today it boots GTA III through its intro movies and into the credits with sound, and reaches the PS2's system menu.
+- Memory cards are byte-exact with the real format.
+- Passes 73 of the 78 public `ps2autotests`. Of the 5 left, 4 are being worked on. The fifth (the VU's EFU unit) needs measurements from a real PS2.
+- [Repository](https://github.com/SamuelArther/gs2)
+
+### Mode3: Game Boy Advance (in development)
+- Rust. Started December 2026, built alongside PS2.
+- Target suites: jsmolka's gba-tests, ARMWrestler, FuzzARM, mGBA's suite, AGS, and the NanoBoyAdvance/alyosha timing tests.
+- [Repository](https://github.com/SamuelArther/mode3)
+
+### Coming next
+DMG0 (Game Boy), PVR2 (Dreamcast), Quad0 (Saturn), ASIC0 (Sega CD), VA6 (Genesis) and PSG0 (Master System / Game Gear). Each has a placeholder repository, and each will follow exactly the same rules.
+
+## The rules every emulator follows
+
+These are Samuel's rules. They apply to every emulator and every agent:
+
+1. **Every test passes. Timing tests too.** There are no "known failures" lists. The *only* allowed exception is a test that is proven wrong against real hardware, and the proof is written next to the skip, in the code.
+2. **Accuracy first, then stability, then speed.** Shortcuts that make games "mostly work" are not allowed.
+3. **Our own code.** Everything is written from public documentation (GBATEK, fullsnes, psx-spx, n64brew, PS2 docs) and from test results. No other emulator's code is copied.
+4. **Clean-room BIOS for every console.** Each emulator gets its own built-in BIOS, written without ever disassembling or copying the real one. The genuine BIOS is still the default, if you have your own. Ours is the fallback, so the emulator works without one.
+5. **No ROMs, BIOS files, ISOs or game files in any repository.** Ever. You use your own.
+6. **Display:** 4:3, like a real TV, is the default. Native square pixels are available, with a live key to flip between them. **No smoothing or CRT filters**, just sharp pixels.
+7. **Netplay for every console**, with own-view for every split-screen game.
+8. **Commits are clean.** Small, verified, fast-forward only. Never force-pushed.
+9. **Release rule:** see below.
+
+## How accuracy is proven
+
+Accuracy is never argued. It is measured. Each emulator runs the community's test ROMs automatically as part of `cargo test` (or `npm test` for Sprite0). Most suites report pass or fail on screen or in memory. Picture tests are compared against reference screenshots.
+
+| Console | Main suites |
+|---|---|
+| NES | AccuracyCoin, blargg (CPU/PPU/APU/timing), nestest, holy_mapperel, MMC3/MMC5 tests, Tom Harte's CPU tests |
+| SNES | PeterLemon's SNES tests, blargg/byuu SPC and timing tests, undisbeliever's tests, Super FX/SA-1/DSP coprocessor tests |
+| N64 | n64-systemtest, Dillon's tests, PeterLemon's CPU/RSP/RDP tests (compared against angrylion) |
+| PS1 | amidog's CPU/COP0/GTE tests, MDEC, GPU, CD-ROM and disc-swap tests |
+| PS2 | ps2autotests, plus boot checks on real games |
+| GBA | jsmolka gba-tests, ARMWrestler, FuzzARM, mGBA suite, AGS |
+
+When a test can't pass because hardware data is missing, the gap is written down, not hidden. For example, the one N64 CPU test left needs RDRAM timing nobody has published. The plan is to measure it on Samuel's own N64 with a SummerCart64 and test ROMs we write.
+
+## Netplay and own-view split-screen
+
+All fROM0 emulators share one netplay system ([netplay repo](https://github.com/SamuelArther/netplay)):
+
+- **Room codes.** One player makes a room and friends type the code. No accounts.
+- **Matchmaker:** a small Cloudflare Worker with Durable Objects. It only introduces players. Game data goes **directly** between players (UDP hole punching), with a relay as backup.
+- **Rollback netcode** with time sync and desync detection. Each emulator's state is hashed regularly to prove both players' games really match.
+- **Own-view split-screen** is Samuel's idea. In a split-screen game like GoldenEye or Mario Kart, every online player sees *their own* view at full size instead of a quarter of the TV. The emulator draws each player's part of the screen separately, without changing the game. A test proves the game's state stays byte-identical to an unmodified run.
+- Status: the server is live and the client library is done (43/43 tests). Own-view is done for GoldenEye, Perfect Dark and Super Mario Kart. Connecting each emulator to the lobby comes next.
+
+## The release rule
+
+> Nothing is released until it is fully, completely done.
+
+"Done" means: every test passes, every feature is in (including the clean-room BIOS and netplay), and it runs Samuel's own games correctly. Until then, an emulator is a **beta** (version 0.x) if it's playable, or **in development** if it isn't playable yet.
+
+## Roadmap
+
+The order Samuel set:
+
+1. **PS2**: finish it, aiming for GTA III, Vice City and San Andreas.
+2. **Game Boy Advance**: running now, alongside PS2.
+3. Game Boy / Game Boy Color
+4. Dreamcast
+5. Sega Saturn
+6. Sega CD
+7. Sega Genesis
+8. Master System / Game Gear
+
+Meanwhile, the betas keep closing their last gaps (below), and netplay gets connected to each emulator.
+
+## What is honestly not done yet
+
+A project like this is only trustworthy if its gaps are public:
+
+- **NES:** a full boot check of all 194 Famicom Disk System games is still running.
+- **SNES:** four cartridge chips (S-DD1, SPC7110, OBC1, S-RTC: games like Star Ocean, Street Fighter Alpha 2, Far East of Eden Zero), own-view for Top Gear 3000, and netplay lobby wiring.
+- **N64:** one CPU test (ExceptionCompareDisabled) waits on real-hardware RDRAM timing. No emulator passes it today. Speed work (full speed in every game) and netplay lobby wiring are also still to do.
+- **PS1:** three open bugs, all found while recording previews:
+  - GTA 1 runs with sound but shows a black screen after the PlayStation logo.
+  - The BIOS's interlaced screens flicker, showing every other field.
+  - The CHD reader rejects a valid CHD that MAME's chdman verifies.
+- **PS2:** not playable yet. GTA III reaches its intro, not gameplay, and it runs well below full speed.
+- **GBA and everything after it:** in development or not started.
+
+## Running them
+
+Each repository's README has full build steps. In general:
+
+```bash
+# Rust emulators (mode7, nus0, psxp, gs2, mode3)
+cargo build --release
+mode7 play "Super Mario World (USA).sfc"   # or just: mode7  (pick from your games folder)
+
+# Sprite0 (NES)
+npm install
+node bin/sprite0.js
+```
+
+You supply your own games and, if you want the genuine BIOS, your own BIOS dump.
+
+## Repositories
+
+| | Repository | Status |
+|---|---|---|
+| Website + this mission | [fROM0](https://github.com/SamuelArther/fROM0) | live |
+| NES / FDS | [Sprite0](https://github.com/SamuelArther/Sprite0) | beta |
+| SNES | [mode7](https://github.com/SamuelArther/mode7) | beta |
+| N64 | [nus0](https://github.com/SamuelArther/nus0) | beta |
+| PS1 | [psxp](https://github.com/SamuelArther/psxp) | beta |
+| PS2 | [gs2](https://github.com/SamuelArther/gs2) | in development |
+| GBA | [mode3](https://github.com/SamuelArther/mode3) | in development |
+| Game Boy / Color | [dmg0](https://github.com/SamuelArther/dmg0) | planned |
+| Dreamcast | [pvr2](https://github.com/SamuelArther/pvr2) | planned |
+| Saturn | [quad0](https://github.com/SamuelArther/quad0) | planned |
+| Sega CD | [asic0](https://github.com/SamuelArther/asic0) | planned |
+| Genesis | [va6](https://github.com/SamuelArther/va6) | planned |
+| Master System / Game Gear | [psg0](https://github.com/SamuelArther/psg0) | planned |
+| Netplay (shared) | [netplay](https://github.com/SamuelArther/netplay) | server live, client done |
+
+The website is built by `build_site.py` in this repository and served by GitHub Pages.
+
+---
+
+© fROM0, Samuel Arther 2026
