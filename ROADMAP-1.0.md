@@ -183,8 +183,8 @@ Work that's written but not pushed yet counts as 🟡.
 | Item | Status | Notes |
 |---|---|---|
 | jsmolka gba-tests, FuzzARM, ARMWrestler | ✅ | 16 / 16 |
-| mGBA test suite | 🟡 | most sections at 100%; a few sections still being fixed |
-| Hades tests | 🟡 | passing in work that's not on `main` yet |
+| mGBA test suite | ⬜ | scores removed 2026-12-09: the timing code behind them was written after reading other emulators' source, so it was taken out and is being redone from scratch ([details](https://github.com/SamuelArther/mode3#a-note-on-honesty-2026-12-09)) |
+| Hades tests | ⬜ | to re-run after the clean timing rewrite |
 | AGS, NanoBoyAdvance hw-tests, alyosha's TAS tests, PeterLemon | ⬜ | next |
 
 **Features**
