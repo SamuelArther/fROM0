@@ -1,6 +1,6 @@
 # Builds the fROM0 website (GitHub Pages): index.html + one page per emulator (<slug>/index.html).
 # Run: python build_site.py   (writes next to this file)
-import os, html
+import os, html, json, sys, urllib.request
 
 DOMAIN = "from0.org"
 ROOT = os.environ.get("OUT") or os.path.dirname(os.path.abspath(__file__))
@@ -11,23 +11,23 @@ EMUS = [
     # slug, name, console, year, color, status, image, tagline, stats, about
     ("sprite0", "Sprite0", "NES + Famicom Disk System", "1985", "#e4002b", "beta", "nes.png",
      "The 8-bit one. Where the whole family started.",
-     [("147/147", "AccuracyCoin"), ("FDS", "with our own disk BIOS"), ("JS", "runs in a browser too")],
-     "Every CPU, PPU and APU quirk the NES community has documented over 30 years, tested. Plays Famicom Disk System games with our own clean-room disk BIOS. Zapper and Duck Hunt included."),
+     [("147/147", "AccuracyCoin"), ("FDS", "with our own disk BIOS"), ("226/226", "mapper checks")],
+     "Tested against the NES community's test ROMs, from nestest to AccuracyCoin, with exact scores for each. Plays Famicom Disk System games with our own clean-room disk BIOS. Zapper and Duck Hunt included."),
     ("mode7", "Mode7", "Super Nintendo", "1990", "#6b4fbb", "beta", "snes.png",
      "Named after the SNES trick that made Mario Kart spin.",
-     [("142", "test ROMs passing"), ("0", "failing"), ("Super FX", "SA-1, DSP, Cx4 chips too")],
-     "Same accuracy tier as bsnes. Super FX, SA-1, DSP and Cx4 cartridge chips, MSU-1, rewind, fast-forward, save states, and split-screen own-view for Super Mario Kart netplay."),
+     [("142", "PeterLemon test ROMs match"), ("0", "failing (22 proven skips)"), ("Super FX", "SA-1, DSP, Cx4 chips too")],
+     "Super FX, SA-1, DSP and Cx4 cartridge chips, MSU-1, rewind, fast-forward, save states, and own-view for the split screens in Super Mario Kart and Top Gear 3000: each player's half drawn from the console's real drawing commands, and a test proves it doesn't change the game's state."),
     ("nus0", "NUS0", "Nintendo 64", "1996", "#009b48", "beta", "n64.png",
      "Named after the N64's code name: NUS.",
-     [("100%", "n64-systemtest"), ("26/26", "Dillon tests"), ("Pixel-exact", "graphics, the real way")],
-     "Draws every pixel the way the real chip does, not with shortcuts. Save states, USB controllers, and own-view netplay: in GoldenEye and Perfect Dark each player gets their own full screen."),
+     [("4637/4637", "n64-systemtest"), ("26/26", "Dillon tests"), ("124/129", "PeterLemon RDP (5 proven skips)")],
+     "Draws its pictures the way the real RDP chip does, not with shortcuts. Save states, USB controllers, and own-view: in GoldenEye and Perfect Dark each player's view is drawn from the console's real drawing commands, and a test proves it doesn't change the game's state. Online play is in development."),
     ("psxp", "PSXP", "PlayStation", "1994", "#2b5fd9", "beta", "ps1.png",
      "The grey box. Real discs, straight from the drive.",
-     [("Pixel-exact", "MDEC video decoder"), ("Pass", "amidog CPU/GTE suites"), ("CHD", "disc images + real discs")],
+     [("34/34", "ps1-tests vs a real PS1"), ("2/2", "amidog CPU suites"), ("CHD", "disc images + real discs")],
      "Boots real discs straight from a CD drive. Has its own clean-room BIOS too."),
     ("gs2", "GS2", "PlayStation 2", "2000", "#1a1a6e", "wip", "ps2.png",
      "The big one. Seven processors, one console.",
-     [("73/78", "ps2autotests"), ("Boots", "GTA III intro + credits"), ("Byte-exact", "memory cards")],
+     [("77/78", "ps2autotests"), ("Boots", "GTA III intro + credits"), ("247", "unit tests")],
      "The hardest console in the family: 7 processors working together. Already boots GTA III into its intro movie with sound."),
     ("mode3", "Mode3", "Game Boy Advance", "2001", "#7b2cbf", "wip", None,
      "Named after the GBA's bitmap graphics mode.", [("Started", "Dec 2026"), ("16/16", "CPU test ROMs")],
@@ -40,6 +40,53 @@ EMUS = [
     ("va6", "VA6", "Sega Genesis", "1988", "#111", "soon", None, "", [], ""),
     ("psg0", "PSG0", "Master System + Game Gear", "1986", "#d4a017", "soon", None, "", [], ""),
 ]
+# Each emulator's repo keeps its status and scores in status.json (one source of truth). The build
+# fetches them from GitHub; if it can't (offline, OFFLINE=1), the hardcoded values above are used.
+REPO = {"sprite0": "Sprite0", "mode7": "mode7", "nus0": "nus0", "psxp": "psxp", "gs2": "gs2", "mode3": "mode3"}
+# which chip (by position) shows which suite: (suite name in status.json, number, label).
+# {pass} {fail} {skip} {missing} {expected} {executed} come from that suite. A missing input is never a pass.
+CHIPS = {
+    "sprite0": {0: ("AccuracyCoin", "{pass}/{expected}", "AccuracyCoin"), 2: ("Mapper checks", "{pass}/{expected}", "mapper checks")},
+    "mode7": {0: ("PeterLemon test ROMs", "{pass}", "PeterLemon test ROMs match"), 1: ("PeterLemon test ROMs", "{fail}", "failing ({skip} proven skips)")},
+    "nus0": {0: ("n64-systemtest", "{pass}/{expected}", "n64-systemtest"), 1: ("Dillon's n64-tests", "{pass}/{expected}", "Dillon tests"),
+             2: ("PeterLemon RDP", "{pass}/{expected}", "PeterLemon RDP ({skip} proven skips)")},
+    "psxp": {0: ("ps1-tests (Sony's BIOS)", "{pass}/{expected}", "ps1-tests vs a real PS1"),
+             1: ("amidog psxtest_cpu + psxtest_cpx (Sony's BIOS)", "{pass}/{expected}", "amidog CPU suites")},
+    "gs2": {0: ("ps2autotests", "{pass}/{expected}", "ps2autotests"), 2: ("Unit tests", "{pass}", "unit tests")},
+    "mode3": {1: ("CPU test ROMs", "{pass}/{expected}", "CPU test ROMs")},
+}
+STATE = {"beta": "beta", "wip": "wip", "planned": "soon"}
+UPDATED = {}
+
+def fetch_status(slug):
+    if os.environ.get("OFFLINE") or slug not in REPO:
+        return None
+    url = f"https://raw.githubusercontent.com/SamuelArther/{REPO[slug]}/main/status.json"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as r:
+            return json.load(r)
+    except Exception as ex:
+        print(f"{slug}: couldn't get status.json ({ex}), using the built-in values", file=sys.stderr)
+        return None
+
+def with_status(e):
+    slug, name, con, year, c, st, img, tag, stats, about = e
+    s = fetch_status(slug)
+    if not s:
+        return e
+    st = STATE.get(s.get("status"), st)
+    stats = list(stats)
+    suites = {t["name"]: t for t in s.get("suites", [])}
+    for i, (suite, num, label) in CHIPS.get(slug, {}).items():
+        t = suites.get(suite)
+        try:
+            stats[i] = (num.format(**t), label.format(**t))
+        except (TypeError, KeyError, IndexError):  # no such suite, or an older status.json
+            print(f"{slug}: no suite {suite!r} in status.json, keeping {stats[i]}", file=sys.stderr)
+    UPDATED[slug] = s.get("updated", "")
+    return (slug, name, con, year, c, st, img, tag, stats, about)
+
+EMUS = [with_status(e) for e in EMUS]
 LABEL = {"done": "Released", "beta": "Beta", "wip": "In development", "soon": "Coming soon"}
 # release rule (Samuel): nothing is "Released" until it is fully, completely done; partly/almost done = Beta
 TERM = {"sprite0": ("#000", "#fff", "#e4002b"), "mode7": ("#2d2546", "#e7e3f3", "#f5c400"), "nus0": ("#1a1a1a", "#fff", "#ffcc00"),
@@ -170,18 +217,18 @@ def card(e):
 
 def home():
     cards = "".join(card(e) for e in EMUS)
-    pills = [("4 playable in beta", "#e4002b"), ("7 more coming", "#f5a400"), ("Online play with room codes", "#1d9a3e"), ("Split-screen? Everyone gets their own screen", "#2b5fd9")]
-    rules = [("Every test passes", 'No "known failures" lists. A skip needs proof the test itself is wrong.', "#e4002b"),
+    pills = [("4 playable in beta", "#e4002b"), ("7 more coming", "#f5a400"), ("Online play: in development", "#1d9a3e"), ("Split-screen? Each player gets their own view", "#2b5fd9")]
+    rules = [("Every test counts", "Exact scores for each test suite. A skip needs proof the test itself is wrong, and a missing test file never counts as a pass.", "#e4002b"),
              ("Our own code", "Written from public docs and test results. Never copied.", "#f5a400"),
-             ("Clean-room BIOS", "Each console gets its own built-in BIOS, so it runs even without one.", "#1d9a3e"),
+             ("Clean-room BIOS", "Each console gets its own built-in BIOS, written from public documents, so it can run without one.", "#1d9a3e"),
              ("No filters", "Sharp pixels. 4:3 like a real TV, or square pixels. Flip any time.", "#2b5fd9")]
     net = [("Room codes", "One player makes a room, friends type the code. That's it.", "#9b4fd8"),
-           ("Own-view", "Split-screen games give every player their own full screen. GoldenEye, Perfect Dark, Mario Kart.", "#00a99d"),
-           ("Rollback", "Inputs are predicted and corrected, so it feels local.", "#e4002b"),
+           ("Own-view", "In split-screen games each player's view is drawn from the console's real drawing commands, and tests prove it never changes the game's state. GoldenEye, Perfect Dark, Super Mario Kart, Top Gear 3000.", "#00a99d"),
+           ("Rollback", "Inputs are predicted and corrected, so it can feel local.", "#e4002b"),
            ("No accounts", "Nothing to sign up for.", "#f5a400")]
     beyond = ('<h2 id="beyond">Accurate underneath, better on top</h2><div class="rules" style="grid-template-columns:1fr 1fr">'
-            '<div class="rule" style="background:#2b5fd9"><b>Accurate underneath</b><span>First, every emulator matches the real console exactly, proven by the hardware test suites.</span></div>'
-            '<div class="rule" style="background:#e4002b"><b>Better on top</b><span>Then it goes beyond the original: glitch fixes, netplay, own-view split-screen. Every extra is a toggle, and has to prove it doesn\'t break the game.</span></div></div>')
+            '<div class="rule" style="background:#2b5fd9"><b>Accurate underneath</b><span>First, every emulator is measured against the real console with the hardware test suites, and the exact scores are published.</span></div>'
+            '<div class="rule" style="background:#e4002b"><b>Better on top</b><span>Then it goes beyond the original: glitch fixes, netplay, own-view split-screen. Every extra is a toggle, and has to prove it doesn\'t change the game\'s state.</span></div></div>')
     made = ('<h2 id="made">How it\'s made</h2><div class="rules" style="grid-template-columns:1fr 1fr">'
             '<div class="rule" style="background:#1d1b2e"><b>Samuel is the author</b><span>fROM0 is Samuel\'s project: the idea, the name, which consoles and in what order, '
             'every rule above, the features (like own-view split-screen netplay), the look of every emulator and this site. He reviews the results and catches the bugs.</span></div>'
@@ -195,7 +242,7 @@ def home():
             '<p>A family of emulators, each one written from zero and held to one rule: every accuracy test has to pass. NES to PS2, and more on the way.</p>'
             '<div class="pills">' + "".join(f'<span class="pill" style="background:{c}">{p}</span>' for p, c in pills) + '</div></section>'
             f'<div class="rainbow"></div><h2 id="all">The emulators</h2><div class="grid">{cards}</div>'
-            f'<h2 id="netplay">Netplay</h2><div class="rules">{R(net)}</div><h2 id="rules">How it\'s built</h2><div class="rules">{R(rules)}</div>' + beyond + made)
+            f'<h2 id="netplay">Netplay: in development</h2><p style="margin:-6px 0 16px">The netplay server and library work. They aren\'t built into the emulators yet.</p><div class="rules">{R(net)}</div><h2 id="rules">How it\'s built</h2><div class="rules">{R(rules)}</div>' + beyond + made)
     return page("fROM0: every console, built from zero", DOMAIN, "home", "", "", body, "")
 
 def emu(e):
@@ -209,7 +256,7 @@ def emu(e):
     gal = ""
     if slug == "gs2":
         gal = '<h2>Screenshots</h2><div class="gal">' + "".join(f'<div style="background-image:url(../img/{i})"></div>' for i in ("ps2b.png", "ps2.png", "ps2c.png")) + "</div>"
-    dl = {"done": f'<a class="btn" href="{GH}/{slug}">Download</a>', "beta": f'<a class="btn" href="{GH}/{slug}#readme">Get the beta</a>'}.get(st, '<span class="btn off">Not ready yet</span>')
+    dl = {"done": f'<a class="btn" href="{GH}/{slug}">Download</a>', "beta": f'<a class="btn" href="{GH}/{REPO.get(slug, slug)}/releases">Get the beta</a>'}.get(st, '<span class="btn off">Not ready yet</span>')
     tb, tf, tp = TERM[slug]
     term = (f'<div class="term" style="background:{tb};color:{tf}"><div class="tb">{slug} &mdash; terminal</div><pre>'
             f'<span class="cm"># pick a game from your games folder</span>\n<span class="pr" style="color:{tp}">&gt;</span> {slug}\n\n'
@@ -217,7 +264,9 @@ def emu(e):
     body = (f'<section class="hero-e"><div><span class="tag {st}" style="position:static">{LABEL[st]}</span>'
             f'<h1 class="t">{name}</h1><div class="con">{con} &middot; {year}</div><div class="deco"><span></span><span></span><span></span><span></span></div>'
             f'<p>{tag} {about}</p><div class="btns">{dl}<a class="btn ghost" href="{GH}/{slug}">Source code</a><a class="btn ghost" href="../index.html">All emulators</a></div></div>{big}</section>'
-            + (f'<h2>The numbers</h2><div class="sgrid">{sb}</div>' if sb else '') + gal +
+            + (f'<h2>The numbers</h2><div class="sgrid">{sb}</div>' if sb else '')
+            + (f'<p style="opacity:.75">Scores from the last full local test run, kept in <a style="color:inherit" href="{GH}/{REPO[slug]}/blob/main/status.json">status.json</a> '
+               f'(updated {UPDATED[slug]}), with every suite\'s exact counts, commit and command.</p>' if UPDATED.get(slug) else '') + gal +
             f'<h2>Play it</h2>{term}')
     return page(f"{name}: {con} emulator | fROM0", f"{slug}.{DOMAIN}", "emu", style, t["extra"], body, "../")
 
