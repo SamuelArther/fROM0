@@ -21,6 +21,7 @@ Website: **https://samuelarther.github.io/fROM0/**
 7. [Netplay and own-view split-screen](#netplay-and-own-view-split-screen)
 8. [Beyond the original hardware](#beyond-the-original-hardware)
 9. [The release rule](#the-release-rule)
+   - [The 1.0 checklist for each emulator](ROADMAP-1.0.md)
 10. [Roadmap](#roadmap)
 11. [What is honestly not done yet](#what-is-honestly-not-done-yet)
 12. [Running them](#running-them)
@@ -214,6 +215,8 @@ Own-view split-screen is the first tier 1 enhancement. It's already proven state
 > Nothing is released until it is fully, completely done.
 
 "Done" means: every test passes, every feature is in (including the clean-room BIOS and netplay), and real games run correctly. Until then, an emulator is a **beta** (version 0.x) if it's playable, or **in development** if it isn't playable yet.
+
+The exact checklist for each emulator, and what's done today: **[ROADMAP-1.0.md](ROADMAP-1.0.md)**.
 
 ## Roadmap
 
