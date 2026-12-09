@@ -30,7 +30,7 @@ Website: **https://samuelarther.github.io/fROM0/**
 
 ## The mission, in one paragraph
 
-Build an emulator for every console Samuel cares about, from the NES up to the PlayStation 2. Each one is written from zero, and each one is held to a single standard: **every accuracy test has to pass**. Each emulator ships with its own clean-room BIOS so it can run without one. Every emulator also plays online through a shared netplay system with room codes. In split-screen games, each online player gets their *own* full screen instead of a quarter of one.
+Build an emulator for every console Samuel cares about, from the NES up to the PlayStation 2. Each one is written from zero, and each one is held to a single standard: **every accuracy test has to pass**. Each emulator ships with its own clean-room BIOS so it can run without one. Every emulator will also play online through a shared netplay system with room codes (in development). In split-screen games, each online player gets their *own* full screen instead of a quarter of one.
 
 Samuel's goal, in his words: **accuracy, reliability, stability, and surpassing the original hardware**, with things like glitch fixes and netplay. The emulator is accurate underneath and better on top. First it matches the real console exactly, then it goes beyond it, and every improvement has to prove it doesn't break the game. No emulator is "released" until all of that is true.
 
@@ -144,7 +144,7 @@ DMG0 (Game Boy), PVR2 (Dreamcast), Quad0 (Saturn), ASIC0 (Sega CD), VA6 (Genesis
 
 These are Samuel's rules. They apply to every emulator and every agent:
 
-1. **Every test passes. Timing tests too.** There are no "known failures" lists. The *only* allowed exception is a test that is proven wrong against real hardware, and the proof is written next to the skip, in the code.
+1. **Every test passes. Timing tests too.** That's the bar, and there are no hidden "known failures" lists. The *only* allowed skip is a test that is proven wrong against real hardware, with the proof written next to the skip in the code. A test that can't pass *yet* (for example because the hardware data it needs has never been measured) is reported as an open failure, not a skip, and it keeps that emulator in beta.
 2. **Accuracy first, then stability, then speed.** Shortcuts that make games "mostly work" are not allowed.
 3. **Our own code.** Everything is written from public documentation (GBATEK, fullsnes, psx-spx, n64brew, PS2 docs) and from test results. No other emulator's code is copied.
 4. **Clean-room BIOS for every console.** Each emulator gets its own built-in BIOS, written without ever disassembling or copying the real one. The genuine BIOS is still the default, if you have your own. Ours is the fallback, so the emulator works without one.
@@ -158,6 +158,12 @@ These are Samuel's rules. They apply to every emulator and every agent:
 ## How accuracy is proven
 
 Accuracy is never argued. It is measured. Each emulator runs the community's test ROMs automatically as part of `cargo test` (or `npm test` for Sprite0). Most suites report pass or fail on screen or in memory. Picture tests are compared against reference screenshots.
+
+What a pass means, exactly:
+
+- **A pass is evidence for what that suite tests**, not proof that every game, accessory and hardware revision is perfect. Scores are always given as exact numbers for a named suite (like "147/147 AccuracyCoin"), never as "100% accurate".
+- **Missing is not passing.** Test ROMs and games aren't stored in the repositories, so on a fresh download most game-based tests have nothing to run. Results report PASS, FAIL, SKIP (proven wrong vs hardware) and MISSING (input not present) separately, and a strict verify mode fails if a required input is missing. *(Being added to every emulator now, after an outside code review pointed out that missing inputs used to look like passes.)*
+- **Matching another emulator is not the same as matching hardware.** Where a reference comes from another emulator (like angrylion for N64 graphics), it's labeled as a comparison, not as hardware proof.
 
 | Console | Main suites |
 |---|---|
@@ -177,8 +183,18 @@ All fROM0 emulators share one netplay system ([netplay repo](https://github.com/
 - **Room codes.** One player makes a room and friends type the code. No accounts.
 - **Matchmaker:** a small Cloudflare Worker with Durable Objects. It only introduces players. Game data goes **directly** between players (UDP hole punching), with a relay as backup.
 - **Rollback netcode** with time sync and desync detection. Each emulator's state is hashed regularly to prove both players' games really match.
-- **Own-view split-screen** is Samuel's idea. In a split-screen game like GoldenEye or Mario Kart, every online player sees *their own* view at full size instead of a quarter of the TV. The emulator draws each player's part of the screen separately, without changing the game. A test proves the game's state stays byte-identical to an unmodified run.
-- Status: the server is live and the client library is done (43/43 tests). Own-view is done for GoldenEye, Perfect Dark and Super Mario Kart. Connecting each emulator to the lobby comes next.
+- **Own-view split-screen.** In a split-screen game like GoldenEye or Mario Kart, every online player sees *their own* view at full size instead of a quarter of the TV. Separate views online aren't a brand-new idea (a GoldenEye PC port has them too). fROM0's approach is to do it inside the emulator, for the original game: a second renderer re-draws each player's part of the screen from the console's real drawing commands at higher detail, without touching the game. The guarantee is **unchanged emulated state** (a test compares the game's state against an unmodified run every frame). It's not an unchanged *competitive* experience, since players can no longer see each other's screens. It only turns on for exact, known game revisions; anything else gets the normal view.
+- **Free to run.** The server is on Cloudflare's free plan. To stay inside it, each person can start one online game every 15 minutes.
+
+**Status: in development.** What works today, separately:
+
+| Piece | Status |
+|---|---|
+| Matchmaker server (room codes, relay, limits) | live, checked by live tests |
+| Netplay library (rollback, time sync, desync check, hole punching) | done, 43/43 tests, using a test program, not a real game |
+| Own-view renderer | done for GoldenEye and Perfect Dark (N64) and Super Mario Kart (SNES), proven state-identical in local tests |
+| Netplay inside the emulators (lobby, rollback on real games) | not yet |
+| A real online game between two houses | not yet. This is the next big milestone (see [Roadmap](#roadmap)) |
 
 ## Beyond the original hardware
 
@@ -201,7 +217,15 @@ Own-view split-screen is the first tier 1 enhancement. It's already proven state
 
 ## Roadmap
 
-The order Samuel set:
+**Next big milestone: one complete online game, end to end.** Before widening any claims, fROM0 will prove the whole idea on one game: GoldenEye 007 on NUS0, two computers on different networks joining by room code, each player in their own view, for a full 20-minute session. The pass criteria:
+
+- both direct and forced-relay connections are tested
+- a simulated bad connection is tested: 80 ms ping, jitter, 1% packet loss
+- full-state desync checks find no differences, and a deliberate difference *is* caught
+- emulation speed and rollback headroom are measured with own-view on and off
+- a new player gets a download and exact instructions
+
+The console order Samuel set:
 
 1. **PS2**: make it playable, then finish it.
 2. **Game Boy Advance**: running now, alongside PS2.
